@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inés Valcárcel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --green: #00ff88;
+      --green-dim: #00cc66;
+      --green-glow: rgba(0,255,136,0.12);
+      --bg: #0a0f0c;
+      --border: rgba(0,255,136,0.3);
+      --text: #b0f0cc;
+      --text-dim: #5a8a6a;
+      --font-mono: 'Share Tech Mono', monospace;
+      --font-display: 'VT323', monospace;
+    }
+
+    body {
+      font-family: var(--font-mono);
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem;
+      max-width: 860px;
+      margin: 0 auto;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* scanlines overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.04) 2px,
+        rgba(0,0,0,0.04) 4px
+      );
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* HEADER */
+    .header {
+      border: 1px solid var(--border);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+      background: var(--green-glow);
+    }
+
+    .header::before {
+      content: '// portfolio.init()';
+      position: absolute;
+      top: -10px; left: 16px;
+      background: var(--bg);
+      padding: 0 8px;
+      color: var(--green-dim);
+      font-size: 12px;
+    }
+
+    .prompt { color: var(--green-dim); font-size: 13px; margin-bottom: 0.5rem; }
+
+    .name {
+      font-family: var(--font-display);
+      font-size: 64px;
+      color: var(--green);
+      line-height: 1;
+      letter-spacing: 2px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 3px; height: 48px;
+      background: var(--green);
+      margin-left: 4px;
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .tagline { color: var(--text-dim); font-size: 14px; margin-top: 0.75rem; }
+    .tagline span { color: var(--green-dim); }
+
+    /* NAV */
+    .nav {
+      display: flex;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 10px 0;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .nav-btn:last-child { border-right: none; }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--green-glow);
+      color: var(--green);
+    }
+
+    .nav-btn.active::before { content: '> '; }
+
+    /* SECTIONS */
+    .section {
+      display: none;
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      background: var(--green-glow);
+      position: relative;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .section.active { display: block; }
+
+    .section::before {
+      content: attr(data-label);
+      position: absolute;
+      top: -10px; left: 16px;
+      background: var(--bg);
+      padding: 0 8px;
+      color: var(--green-dim);
+      font-size: 12px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ABOUT */
+    .about-text { font-size: 15px; line-height: 1.8; color: var(--text); }
+    .about-text .highlight { color: var(--green); }
+
+    .status-line {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .status-line .dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-right: 6px;
+      animation: pulse 2s ease infinite;
+    }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* PROJECTS */
+    .projects-grid { display: flex; flex-direction: column; gap: 1rem; }
+
+    .project-card {
+      border: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      cursor: default;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .project-card:hover {
+      background: rgba(0,255,136,0.08);
+      border-color: var(--green);
+    }
+
+    .project-card:hover::before {
+      content: '▶';
+      position: absolute;
+      left: 6px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--green);
+      font-size: 10px;
+    }
+
+    .project-name { color: var(--green); font-size: 14px; font-weight: bold; letter-spacing: 1px; }
+    .project-desc { color: var(--text-dim); font-size: 13px; margin-top: 4px; }
+
+    .project-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      color: var(--green-dim);
+      background: rgba(0,255,136,0.06);
+    }
+
+    /* SKILLS */
+    .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .skill-group-name {
+      color: var(--green-dim);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .skill-bar { margin-bottom: 8px; }
+
+    .skill-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .skill-label span { color: var(--text-dim); }
+
+    .bar-track {
+      height: 6px;
+      background: rgba(0,255,136,0.1);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--green);
+      animation: fillBar 1s ease forwards;
+      transform-origin: left;
+    }
+
+    @keyframes fillBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+    /* CONTACT */
+    .contact-grid { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .contact-row:hover {
+      background: rgba(0,255,136,0.08);
+      border-color: var(--green);
+    }
+
+    .contact-icon { color: var(--green); font-size: 16px; width: 24px; text-align: center; }
+    .contact-label { color: var(--text-dim); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; width: 80px; }
+    .contact-value { color: var(--text); font-size: 13px; }
+
+    /* FOOTER */
+    .footer {
+      margin-top: 1.5rem;
+      font-size: 11px;
+      color: var(--text-dim);
+      text-align: right;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 520px) {
+      .name { font-size: 44px; }
+      .skills-grid { grid-template-columns: 1fr; }
+      .nav-btn { font-size: 11px; letter-spacing: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="prompt">$ whoami</div>
+    <div class="name">Inés Valcárcel Barbeito<span class="cursor"></span></div>
+    <div class="tagline">
+      <span>role:</span> IT Engineering Student &nbsp;|&nbsp;
+      <span>location:</span> Galicia, ES &nbsp;|&nbsp;
+      <span>status:</span> learning();
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="showTab('about', this)">About</button>
+    <button class="nav-btn" onclick="showTab('skills', this)">Skills</button>
+    <button class="nav-btn" onclick="showTab('projects', this)">Projects</button>
+    <button class="nav-btn" onclick="showTab('contact', this)">Contact</button>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="section active" id="about" data-label="// about.txt">
+    <div class="about-text">
+      Hi! I'm <span class="highlight">Inés</span>, an IT Engineering student based in <span class="highlight">Galicia</span>. I'm currently studying at <span class="highlight">the University of A Coruña</span>. <br>
+      
+      I'm a <span class="highlight">Linux user</span> with a growing interest in <span class="highlight">cybersecurity</span>, and I enjoy solving problems and understanding how systems work.
+      
+      <br><br>
+      
+      <h2><span class="highlight">More about me.</span></h2>
+      Beyond tech, I enjoy basketball, painting, spending time with friends, and learning new skills.
+    </div>
+
+    <div class="status-line">
+      <span class="dot"></span> available
+    </div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="section" id="projects" data-label="// projects.ls">
+    <div class="projects-grid" id="projects-container"></div>
+  </div>
+
+  <!-- SKILLS -->
+  <div class="section" id="skills" data-label="// skills.json">
+    <div class="skills-grid">
+      <div>
+        <div class="skill-group-name">Languages</div>
+        <div class="skill-bar">
+          <div class="skill-label">C / C++ </div>
+          <div class="bar-track"><div class="bar-fill" style="width:90%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">SQL </div>
+          <div class="bar-track"><div class="bar-fill" style="width:95%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">Java </div>
+          <div class="bar-track"><div class="bar-fill" style="width:70%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">Python </div>
+          <div class="bar-track"><div class="bar-fill" style="width:40%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">R </div>
+          <div class="bar-track"><div class="bar-fill" style="width:30%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">Ocaml </div>
+          <div class="bar-track"><div class="bar-fill" style="width:58%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">Erlang </div>
+          <div class="bar-track"><div class="bar-fill" style="width:20%"></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="skill-group-name">Areas</div>
+        <div class="skill-bar">
+          <div class="skill-label">AI / Search </div>
+          <div class="bar-track"><div class="bar-fill" style="width:68%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">Data Bases </div>
+          <div class="bar-track"><div class="bar-fill" style="width:80%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">Cibersecurity </div>
+          <div class="bar-track"><div class="bar-fill" style="width:20%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">Software </div>
+          <div class="bar-track"><div class="bar-fill" style="width:73%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">Operative Sistems</div>
+          <div class="bar-track"><div class="bar-fill" style="width:60%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">Concurrency </div>
+          <div class="bar-track"><div class="bar-fill" style="width:55%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">Linux </div>
+          <div class="bar-track"><div class="bar-fill" style="width:72%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">Git</div>
+          <div class="bar-track"><div class="bar-fill" style="width:60%"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label">Networks</div>
+          <div class="bar-track"><div class="bar-fill" style="width:70%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="section" id="contact" data-label="// contact.cfg">
+    <div class="contact-grid">
+
+      <a class="contact-row" href="https://github.com/valcarcelines" target="_blank">
+        <span class="contact-icon">[gh]</span>
+        <span class="contact-label">GitHub</span>
+        <span class="contact-value">github.com/valcarcelines</span>
+      </a>
+
+      <a class="contact-row" href="_blank" target="_blank">
+        <span class="contact-icon">[in]</span>
+        <span class="contact-label">LinkedIn</span>
+        <span class="contact-value">!Unavaible</span>
+      </a>
+
+      <a class="contact-row" href="https://instagram.com/inesvcel" target="_blank">
+        <span class="contact-icon">[ig]</span>
+        <span class="contact-label">Instagram</span>
+        <span class="contact-value">@inesvcel</span>
+      </a>
+
+      <a class="contact-row" href="mailto:valcarcelines@proton.me">
+        <span class="contact-icon">[@]</span>
+        <span class="contact-label">Email</span>
+        <span class="contact-value">valcarcelines@proton.me</span>
+      </a>
+
+    </div>
+  </div>
+
+  <div class="footer">inés valcárcel © 2026 — built with ♥ &amp; caffeine</div>
+
+  <script>
+  let reposLoaded = false;
+
+  function showTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+
+    if (id === 'projects' && !reposLoaded) {
+      loadGitHubRepos();
+      reposLoaded = true;
+    }
+  }
+  </script>
+
+  <script>
+  async function loadGitHubRepos() {
+    const container = document.getElementById('projects-container');
+
+    try {
+        const res = await fetch('https://api.github.com/users/valcarcelines/repos');
+        const repos = await res.json();
+        repos.sort((a, b) => b.stargazers_count - a.stargazers_count);
+
+        container.innerHTML = '';
+
+        repos.forEach(repo => {
+          const project = document.createElement('div');
+          project.className = 'project-card';
+
+          project.innerHTML = `
+            <div class="project-name">${repo.name}</div>
+            <div class="project-desc">${repo.description || 'No description'}</div>
+            <div class="project-tags">
+              <span class="tag">${repo.language || 'Unknown'}</span>
+            </div>
+          `;
+
+          project.onclick = () => window.open(repo.html_url, '_blank');
+
+          container.appendChild(project);
+        });
+
+      } catch (err) {
+        container.innerHTML = 'Error cargando repositorios';
+      }
+    }
+  </script>
+
+</body>
+</html>
